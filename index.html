@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Particle Text</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0f0f23; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const text = "PARTICLES";
+    const fontSize = 80;
+    ctx.font = `bold ${fontSize}px Arial`;
+    const textWidth = ctx.measureText(text).width;
+    const particles = [];
+    ctx.fillStyle = '#00ff9d';
+    ctx.fillText(text, (canvas.width - textWidth)/2, canvas.height/2);
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    for(let y=0; y<canvas.height; y+=5) {
+      for(let x=0; x<canvas.width; x+=5) {
+        if(imageData.data[(y*canvas.width + x)*4 + 3] > 128) {
+          particles.push({ x, y, vx: Math.random()*2-1, vy: Math.random()*2-1 });
+        }
+      }
+    }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    function draw() {
+      ctx.fillStyle = 'rgba(15,15,35,0.1)';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx += (Math.random()-0.5)*0.1;
+        p.vy += (Math.random()-0.5)*0.1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI*2);
+        ctx.fillStyle = '#00ff9d';
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>
